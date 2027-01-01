@@ -44,6 +44,7 @@ th button{border:0;background:none;padding:0}
 <div class="r" id="tabs" style="margin-bottom:12px"><button data-t="toko">Toko</button><button data-t="gudang">Gudang</button><button data-t="cari">Cari Produk</button><button data-t="data">Database</button><button data-t="id">Kelola ID</button></div>
 <div id="work">
 <section id="simp" class="g"><h2>Impor stok (CSV, XLS, XLSX)</h2>
+<div class="r"><span class="m">Unduh format import:</span><button type="button" data-fmt="xlsx">XLSX</button><button type="button" data-fmt="xls">XLS</button><button type="button" data-fmt="csv">CSV</button></div>
 <input type="file" id="file" accept=".csv,.xls,.xlsx">
 <div id="pra" class="g" hidden><p id="ringkas" style="margin:0"></p><div class="w" id="contoh"></div>
 <select id="mode"><option value="set">Samakan sisa stok dengan jumlah di file</option><option value="tambah">Tambahkan jumlah di file sebagai barang masuk</option></select>
@@ -185,6 +186,13 @@ function pratinjau(){
  $('pra').hidden=false;
 }
 $('mode').onchange=pratinjau;
+document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{
+ if(!window.XLSX)return say('Pembaca Excel gagal dimuat, muat ulang halaman.');
+ const ws=XLSX.utils.aoa_to_sheet([['product','variant','sku','group','stock','track inventory']]);
+ ws['!cols']=[40,20,16,18,8,16].map(wch=>({wch}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Sheet1');
+ XLSX.writeFile(wb,'format-import-stok.'+b.dataset.fmt);
+});
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run(async()=>{
  imp=null;$('pra').hidden=true;e.target.value='';
  if(!window.XLSX)throw new Error('Pembaca Excel gagal dimuat, muat ulang halaman.');
@@ -196,11 +204,11 @@ $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run(async()=>{
  const m=new Map();let lewat=0;
  for(const baris of data){
   const o=Object.fromEntries(Object.entries(baris).map(([k,v])=>[k.trim().toLowerCase(),v]));
-  const s=String(ambil(o,'sku')).trim().toUpperCase(),n=String(ambil(o,'name','nama')).trim(),teks=String(ambil(o,'stock_qty','jumlah','qty','stok')).trim(),q=Number(teks.replace(',','.'));
+  const s=String(ambil(o,'sku')).trim().toUpperCase(),n=String(ambil(o,'product','name','nama')).trim(),teks=String(ambil(o,'stock','stock_qty','jumlah','qty','stok')).trim(),q=Number(teks.replace(',','.'));
   if(!s||!n||!teks||!Number.isInteger(q)||q<0){lewat++;continue}
-  if(m.has(s))m.get(s).q+=q;else m.set(s,{s,n,v:rapi(ambil(o,'variant_names','varian')),q});
+  if(m.has(s))m.get(s).q+=q;else m.set(s,{s,n,v:rapi(ambil(o,'variant','variant_names','varian')),q});
  }
- if(!m.size)throw new Error('Tidak ada data. Pastikan ada kolom name, sku, dan stock_qty.');
+ if(!m.size)throw new Error('Tidak ada data. Pastikan ada kolom product, sku, dan stock.');
  imp=[...m.values()];imp.lewat=lewat;imp.batch=rnd()+rnd();pratinjau()})};
 $('terap').onclick=()=>run(async()=>{
  if(!imp)return;
