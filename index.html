@@ -74,7 +74,7 @@ th button{border:0;background:none;padding:0}
 </div>
 <div id="kelola" hidden>
 <section><h2>Tambah ID</h2>
-<form id="fi" class="g"><div class="r"><input id="nid" placeholder="ID baru (min. 6 karakter)" required><input id="nnama" placeholder="Nama pengguna" maxlength="30" required><select id="role"><option value="toko">Toko</option><option value="gudang">Gudang</option><option value="admin">Admin</option></select><button class="p">Tambah ID</button></div></form></section>
+<form id="fi" class="g"><div class="r"><input id="nid" placeholder="ID baru" required><input id="nnama" placeholder="Nama pengguna" maxlength="30" required><select id="role"><option value="toko">Toko</option><option value="gudang">Gudang</option><option value="admin">Admin</option></select><button class="p">Tambah ID</button></div></form></section>
 <section><h2>Daftar ID</h2><div class="w" id="list"></div><div id="qr" hidden></div></section>
 </div>
 </div>
@@ -91,7 +91,7 @@ const NAMA={toko:'Toko',gudang:'Gudang',cari:'Cari Produk',data:'Database',id:'K
 const rnd=()=>Math.random().toString(36).slice(2,10);
 let ids={},idsOk=false,log=[],me=null,tab='gudang',busy=false,stream,mt,versi='',gen=0,daftar=[],tunda=null;
 function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,4500)}
-const clean=s=>s.trim().toUpperCase().replace(/^GDG:/,'').replace(/[^A-Z0-9_-]/g,'').slice(0,30);
+const clean=s=>s.trim().toUpperCase().replace(/^GDG:/,'').replace(/[^A-Z0-9_-]/g,'');
 
 let lalu,sesi=0;
 function show(){
