@@ -71,6 +71,7 @@ th button{border:0;background:none;padding:0}
 <section><h2>Data keluar masuk</h2>
 <div class="r np"><select id="floc"><option value="">Toko dan gudang</option><option value="toko">Toko</option><option value="gudang">Gudang</option></select><input id="fq" placeholder="Cari SKU, nama, atau pengguna"><button id="csv">Unduh Excel (CSV)</button><button id="cetak">Cetak</button></div>
 <div class="w" id="tdata"></div></section>
+<section class="np"><h2>Log edit, hapus, dan batalkan</h2><div class="w" id="tlog"></div></section>
 </div>
 <div id="kelola" hidden>
 <section><h2>Tambah ID</h2>
@@ -89,7 +90,7 @@ th button{border:0;background:none;padding:0}
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NAMA={toko:'Toko',gudang:'Gudang',cari:'Cari Produk',data:'Database',id:'Kelola ID'},hal=()=>Object.hasOwn(NAMA,location.hash.slice(1))?location.hash.slice(1):'',boleh=i=>Object.hasOwn(ids,i);
 const rnd=()=>Math.random().toString(36).slice(2,10);
-let ids={},idsOk=false,log=[],me=null,tab='gudang',busy=false,stream,mt,versi='',gen=0,daftar=[],tunda=null;
+let ids={},idsOk=false,log=[],me=null,tab='gudang',busy=false,stream,mt,versi='',gen=0,daftar=[],catatan=[],tunda=null;
 function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,4500)}
 const clean=s=>s.trim().toUpperCase().replace(/^GDG:/,'').replace(/[^A-Z0-9_-]/g,'');
 
@@ -153,6 +154,7 @@ function pilih(){
   .sort((a,b)=>dir*(sk==='t'||sk==='n'?a[sk]-b[sk]:String(a[sk]).localeCompare(String(b[sk]),'id',{numeric:true})));
 }
 function drawData(){
+ $('tlog').innerHTML=table(['Waktu','Tindakan','ID','Nama','Lokasi','SKU','Sebelum','Sesudah'],catatan.map(x=>`<tr><td>${waktu(x.t)}</td><td>${esc(x.aksi)}</td><td>${esc(x.id)}</td><td>${esc(x.nama)}</td><td>${esc(x.loc)}</td><td>${esc(x.sku)}</td><td>${esc(x.lama)}</td><td>${esc(x.baru)}</td></tr>`));
  const head=KOL.map(([k,n])=>`<button data-s="${k}">${n}${sk===k?(dir>0?' ▲':' ▼'):''}</button>`);
  $('tdata').innerHTML=table([...head,'<span class="aksi">Aksi</span>'],pilih().map(x=>`<tr><td>${waktu(x.t)}</td><td>${esc(x.loc)}</td><td class="${x.j==='masuk'?'in':'out'}">${esc(x.j)}</td><td>${esc(x.sku)}</td><td>${esc(x.nama)}</td><td>${Number(x.n)}</td><td>${esc(x.by)}</td><td class="aksi"><button data-edit="${esc(x.k)}">Edit</button> <button data-hapus="${esc(x.k)}">Hapus</button></td></tr>`));
 }
@@ -239,6 +241,7 @@ function pakai(r){
  log=r.log;kat=Object.fromEntries(r.produk.map(x=>[x.s,{nama:x.n,v:x.v}]));versi=r.versi;
  if(me&&r.u)ids={[me.id]:r.u};
  if(r.ids)daftar=r.ids;
+ if(r.catatan)catatan=r.catatan;
  return true;
 }
 async function kirim(aksi,isi){
@@ -258,9 +261,9 @@ async function segar(){
  }
 }
 function keluar(){
- gen++;stop();me=null;ids={};log=[];kat={};daftar=[];versi='';imp=null;$('pra').hidden=true;
+ gen++;stop();me=null;ids={};log=[];kat={};daftar=[];catatan=[];versi='';imp=null;$('pra').hidden=true;
  try{sessionStorage.removeItem('gid')}catch(e){}
- tutup();$('qr').hidden=true;$('list').innerHTML='';show();segar();
+ tutup();$('qr').hidden=true;$('list').innerHTML='';$('tlog').innerHTML='';show();segar();
 }
 async function run(fn){
  if(busy)return;busy=true;$('status').textContent='Memproses…';
